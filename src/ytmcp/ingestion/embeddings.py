@@ -8,7 +8,10 @@ _model: SentenceTransformer | None = None
 def _get_model() -> SentenceTransformer:
     global _model
     if _model is None:
-        _model = SentenceTransformer(settings.embedding_model)
+        # force CPU: sentence-transformers auto-selects MPS on Apple Silicon,
+        # whose Metal command-buffer backend crashes the whole process under
+        # concurrent asyncio.to_thread calls (IOGPUMetalCommandBuffer assertion)
+        _model = SentenceTransformer(settings.embedding_model, device="cpu")
     return _model
 
 
